@@ -43,12 +43,27 @@ struct OptionsView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                // Minimal polish: light app background
-                LinearGradient(colors: [.white, Color(.systemGroupedBackground)],
-                               startPoint: .top, endPoint: .bottom)
+                // Soft background color for polish
+                LinearGradient(
+                    colors: [Color(.systemMint).opacity(0.15), Color(.systemBackground)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
                 .ignoresSafeArea()
                 
                 Form {
+                    // Title Section with your name & Z#
+                    Section {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Trivia Game")
+                                .font(.title.bold())
+                            Text("Angelo Milonas — Z2348373")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                    
                     Section(header: Text("Number of Questions")) {
                         Picker("Amount", selection: $optionsVM.selectedOptions.amount) {
                             ForEach(5...50, id: \.self) { number in
@@ -82,6 +97,7 @@ struct OptionsView: View {
                                 Text(diff.capitalized).tag(String?.some(diff))
                             }
                         }
+                        .pickerStyle(.segmented)
                     }
                     
                     Section(header: Text("Select Type")) {
@@ -92,9 +108,9 @@ struct OptionsView: View {
                                     .tag(String?.some(t))
                             }
                         }
+                        .pickerStyle(.segmented)
                     }
                     
-                    // NEW: Full-quiz timer duration
                     Section(header: Text("Timer Duration")) {
                         Picker("Duration", selection: $optionsVM.selectedOptions.quizDurationSeconds) {
                             ForEach(durationOptions, id: \.seconds) { item in
@@ -103,33 +119,25 @@ struct OptionsView: View {
                         }
                     }
                     
+                    // Start Button (Simple, with color)
                     Section {
-                        Button {
-                            quizVM.startQuiz(with: optionsVM.selectedOptions)
-                        } label: {
-                            Text("Start Trivia")
+                        NavigationLink(
+                            destination: QuizView(selectedOptions: optionsVM.selectedOptions)
+                                .onAppear { quizVM.startQuiz(with: optionsVM.selectedOptions) }
+                        ) {
+                            Text("Start Quiz")
                                 .frame(maxWidth: .infinity)
+                                .padding()
+                                .foregroundColor(.white)
                         }
-                        .buttonStyle(.borderedProminent)
-                        .tint(.green) // minimal polish: green CTA
+                        .listRowBackground(Color.accentColor)
                         .disabled(!optionsVM.canStartQuiz())
-                        
-                        NavigationLink {
-                            QuizView(selectedOptions: optionsVM.selectedOptions)
-                                .navigationBarBackButtonHidden(false)
-                        } label: {
-                            // Keep label small; Start button above actually starts quiz.
-                            Text("Go to Quiz")
-                                .frame(maxWidth: .infinity)
-                        }
-                        .simultaneousGesture(TapGesture().onEnded {
-                            quizVM.startQuiz(with: optionsVM.selectedOptions)
-                        })
                     }
                 }
                 .scrollContentBackground(.automatic)
             }
             .navigationTitle("Trivia Game")
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 }
